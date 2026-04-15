@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>QR Check-in</title>
+
+<script src="https://unpkg.com/html5-qrcode"></script>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    background: #0f172a;
+    color: white;
+}
+
+#reader {
+    width: 300px;
+    margin: auto;
+}
+
+input {
+    padding: 10px;
+    margin: 10px;
+    border-radius: 8px;
+    border: none;
+    width: 200px;
+}
+
+.result {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 12px;
+    font-size: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>Admin QR Scanner</h2>
+
+<!-- 🔥 Admin Inputs -->
+<div>
+    <input id="gate" placeholder="Gate (مثال: Main Gate)" value="Main Gate">
+    <br>
+    <input id="checked_by" placeholder="Your Name (اسم الموظف)" value="admin">
+</div>
+
+<div id="reader"></div>
+
+<div id="result" class="result"></div>
+
+<script>
+
+function showResult(type, data) {
+    const box = document.getElementById("result");
+
+    if (type === "allowed") {
+        box.style.background = "green";
+        box.innerHTML = "✅ Allowed<br>" + data.name;
+    }
+
+    if (type === "duplicate") {
+        box.style.background = "red";
+        box.innerHTML = "❌ Already Checked-In<br>" + data.name;
+    }
+
+    if (type === "not_found") {
+        box.style.background = "gray";
+        box.innerHTML = "⚠️ Not Found";
+    }
+}
+
+function onScanSuccess(decodedText) {
+
+    let gate = document.getElementById("gate").value;
+    let checked_by = document.getElementById("checked_by").value;
+
+    let url = `https://amerjar.app.n8n.cloud/webhook/event-checkin?qr=${decodedText}&gate=${gate}&checked_by=${checked_by}`;
+
+    fetch(url)
+    .then(res => res.json())
+    .then(data => {
+        showResult(data.status, data);
+    });
+}
+
+let scanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+scanner.render(onScanSuccess);
+
+</script>
+
+</body>
+</html>
